@@ -226,9 +226,11 @@ code {
   list-style: none;
 }
 
-.concept-card summary h2 {
-  display: inline;
+.concept-summary-heading {
+  font-size: 1.04rem;
+  font-weight: 700;
   color: #0369a1;
+  border-radius: 6px;
 }
 
 .concept-body {
@@ -240,7 +242,7 @@ code {
 .meta-note {
   margin: 0.75rem 0 0;
   font-size: 0.82rem;
-  color: #6b5b77;
+  color: #534361;
 }
 
 .tutor-panel {
@@ -323,7 +325,7 @@ code {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #6b5b77;
+  color: #534361;
   font-weight: 700;
 }
 
@@ -397,12 +399,18 @@ textarea {
 }
 
 textarea::placeholder {
-  color: #8b7b98;
+  color: #5c4d69;
 }
 
 textarea:focus {
-  outline: 2px solid #f472b6;
+  outline: 2px solid #db2777;
   border-color: transparent;
+}
+
+.btn:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #db2777;
+  outline-offset: 2px;
 }
 
 .composer-actions {

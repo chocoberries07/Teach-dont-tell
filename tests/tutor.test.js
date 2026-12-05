@@ -344,3 +344,41 @@ test("11. API handler validates methods, actions, and oversized payloads", async
   );
   assert.equal(longMsgRes.statusCode, 400);
 });
+
+test("12. Rule-based fallback accurately evaluates all 3 official Concept Card sample answers", async () => {
+  const alwaysFailAI = async () => {
+    throw new Error("Simulated outage");
+  };
+
+  // Sample 1: Fully correct
+  const s1 = await processLearnerTurn({
+    state: createInitialState(),
+    learnerMessage:
+      "low = 0, high = 8. Iteration 1: mid = 4, array[4] = 23, 31 is greater, so low = 5. Iteration 2: mid = 6, array[6] = 38, 31 is smaller, so high = 5. Iteration 3: mid = 5, array[5] = 31, found at index 5. Three middle elements inspected.",
+    aiCaller: alwaysFailAI
+  });
+  assert.equal(s1.state.completed, true);
+  assert.equal(s1.state.understandingLevel, UNDERSTANDING_LEVELS.DEMONSTRATED);
+
+  // Sample 2: Partially correct -> treated as incorrect, gives Hint 1
+  const s2 = await processLearnerTurn({
+    state: createInitialState(),
+    learnerMessage:
+      "The first mid is 4 and the value is 23. Since 31 is bigger I go right. It ends at index 5.",
+    aiCaller: alwaysFailAI
+  });
+  assert.equal(s2.state.completed, false);
+  assert.equal(s2.actionTaken, "hint_1");
+  assert.equal(s2.state.hintsUsed, 1);
+
+  // Sample 3: Incorrect linear scan -> Hint 1
+  const s3 = await processLearnerTurn({
+    state: createInitialState(),
+    learnerMessage:
+      "Binary Search checks 3, 8, 12, 17, 23 and 31 one by one, so 6 elements are inspected.",
+    aiCaller: alwaysFailAI
+  });
+  assert.equal(s3.state.completed, false);
+  assert.equal(s3.actionTaken, "hint_1");
+  assert.equal(s3.state.hintsUsed, 1);
+});

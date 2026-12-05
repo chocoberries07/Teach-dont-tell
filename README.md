@@ -13,7 +13,8 @@ An AI-powered Socratic tutor built for the **PromptWars: The AI Learning Compani
 
 1. Clone this repository and navigate into it:
    ```bash
-   cd ai-learning-companion
+   git clone https://github.com/chocoberries07/Teach-dont-tell.git
+   cd Teach-dont-tell
    ```
 2. Create a `.env` file from the template and add your free Gemini API key (from Google AI Studio):
    ```bash
