@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teach, Don't Tell — AI Binary Search Companion</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">Teach, Don't Tell</span>
+        <h1>AI Binary Search Learning Companion</h1>
+      </div>
+      <div class="status-pills" aria-live="polite">
+        <span class="pill" id="turn-pill">Turn: 0 / 3</span>
+        <span class="pill" id="hint-pill">Hints: 0 / 2</span>
+        <span class="pill" id="clarify-pill">Clarification: 0 / 1</span>
+        <button type="button" id="new-run-top-btn" class="btn btn-secondary btn-sm">
+          Start New Run
+        </button>
+      </div>
+    </header>
+
+    <main class="layout-grid">
+      <!-- Left Column: Always-visible Practice Problem & Concept Card -->
+      <aside class="panel problem-panel" aria-label="Practice Problem and Concept Card">
+        <section class="card problem-card">
+          <div class="card-header">
+            <h2>Practice Problem</h2>
+            <span class="target-chip">Target: <strong>31</strong></span>
+          </div>
+          <p class="muted-text">Sorted array (zero-based indexing):</p>
+          <div class="array-visual" role="region" aria-label="Sorted array 3, 8, 12, 17, 23, 31, 38, 42, 56">
+            <span class="array-cell">3</span>
+            <span class="array-cell">8</span>
+            <span class="array-cell">12</span>
+            <span class="array-cell">17</span>
+            <span class="array-cell">23</span>
+            <span class="array-cell">31</span>
+            <span class="array-cell">38</span>
+            <span class="array-cell">42</span>
+            <span class="array-cell">56</span>
+          </div>
+
+          <div class="checklist-box">
+            <h3>Your explanation should include:</h3>
+            <ol>
+              <li>Initial values of <code>low</code> and <code>high</code>.</li>
+              <li><code>mid</code> index and array element in every iteration.</li>
+              <li>How <code>low</code> or <code>high</code> changes after each comparison.</li>
+              <li>Final index where target <code>31</code> is found.</li>
+              <li>Total number of middle elements inspected.</li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="card concept-card">
+          <details open>
+            <summary>
+              <h2>Concept Card — Binary Search</h2>
+            </summary>
+            <div class="concept-body">
+              <p>
+                Binary Search finds an element in a <strong>sorted</strong> collection by repeatedly dividing the search range in half.
+              </p>
+              <ol class="steps-list">
+                <li>Initialise <code>low = 0</code> and <code>high = last index</code>.</li>
+                <li>Calculate middle index: <code>mid = floor((low + high) / 2)</code>.</li>
+                <li>
+                  Compare <code>array[mid]</code> with target:
+                  <ul>
+                    <li>Equal → target found.</li>
+                    <li>Smaller than target → search right half (<code>low = mid + 1</code>).</li>
+                    <li>Greater than target → search left half (<code>high = mid - 1</code>).</li>
+                  </ul>
+                </li>
+                <li>Repeat while <code>low &lt;= high</code>. If <code>low &gt; high</code>, target is absent.</li>
+              </ol>
+              <p class="meta-note">
+                Time: <code>O(log n)</code> &middot; Auxiliary space: <code>O(1)</code> &middot; Distinct elements, ascending order.
+              </p>
+            </div>
+          </details>
+        </section>
+      </aside>
+
+      <!-- Right Column: Tutoring Conversation & Summary -->
+      <section class="panel tutor-panel" aria-label="Interactive Tutoring Session">
+        <div id="chat-log" class="chat-log" aria-live="polite"></div>
+
+        <div id="summary-card" class="summary-card hidden" aria-live="polite">
+          <div class="summary-header">
+            <div>
+              <span class="summary-eyebrow">Understanding Summary</span>
+              <h2 id="summary-label" class="summary-label"></h2>
+            </div>
+            <span id="provider-badge" class="provider-badge"></span>
+          </div>
+          <p id="summary-explanation" class="summary-text"></p>
+          <div class="next-step-box">
+            <strong>Personalised Next Step:</strong>
+            <p id="summary-next-step"></p>
+          </div>
+          <button type="button" id="new-run-summary-btn" class="btn btn-primary">
+            Start New Run
+          </button>
+        </div>
+
+        <form id="tutor-form" class="composer" novalidate>
+          <label for="learner-input" class="sr-only">Your Binary Search explanation</label>
+          <textarea
+            id="learner-input"
+            rows="3"
+            placeholder="Explain how Binary Search finds 31 in the array above... (Enter to send, Shift+Enter for new line)"
+          ></textarea>
+          <div class="composer-actions">
+            <button type="button" id="show-solution-btn" class="btn btn-outline">
+              Show Solution
+            </button>
+            <button type="submit" id="send-btn" class="btn btn-primary">
+              Submit Turn
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

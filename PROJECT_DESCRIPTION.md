@@ -1,0 +1,5 @@
+# Project Description (≤ 150 Words — Copy-Paste for Submission)
+
+Teach, Don’t Tell is an AI-powered Binary Search tutor built around a Socratic "discover rather than receive" experience. Instead of revealing answers prematurely, it evaluates a learner's step-by-step trace of locating 31 in `[3, 8, 12, 17, 23, 31, 38, 42, 56]` strictly against the provided Concept Card.
+
+Our architecture combines Google's Gemini API (via a secure server-side proxy using structured JSON output) with a deterministic application state machine. While Gemini diagnoses specific misconceptions—such as linear-scan thinking or missing `low`/`high` boundary updates—and crafts progressive hints, application code strictly enforces the 3-turn limit, 2-hint maximum, 1-clarification limit, Show Solution handling, and prompt-injection resistance. At run completion, the tutor assigns an evidence-based understanding label (`Demonstrated Understanding`, `Developing`, or `Getting Started`), provides one tailored next-step recommendation, and lets learners reset cleanly for a fresh run.

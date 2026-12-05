@@ -1,0 +1,13 @@
+{
+  "name": "ai-learning-companion-binary-search",
+  "version": "1.0.0",
+  "description": "Teach, Don't Tell — AI-powered Binary Search Interactive Learning Companion",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/tutor.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
