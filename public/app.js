@@ -11,6 +11,12 @@ const ACTION_LABELS = {
   summary: "Tutor · Evaluation"
 };
 
+const SUMMARY_LABEL_CLASSES = {
+  "Demonstrated Understanding": "label-demonstrated",
+  Developing: "label-developing",
+  "Getting Started": "label-getting-started"
+};
+
 function createFreshState() {
   return {
     turn: 0,
@@ -28,6 +34,7 @@ function createFreshState() {
 
 let state = createFreshState();
 let isBusy = false;
+let renderedMessageCount = 0;
 
 const chatLogEl = document.getElementById("chat-log");
 const turnPillEl = document.getElementById("turn-pill");
@@ -46,7 +53,7 @@ const showSolutionBtnEl = document.getElementById("show-solution-btn");
 const newRunTopBtnEl = document.getElementById("new-run-top-btn");
 const newRunSummaryBtnEl = document.getElementById("new-run-summary-btn");
 
-function appendMessageElement(role, metaText, bodyText) {
+function createMessageElement(role, metaText, bodyText) {
   const wrapper = document.createElement("div");
   wrapper.className = `msg ${role === "learner" ? "msg-learner" : "msg-tutor"}`;
 
@@ -57,9 +64,51 @@ function appendMessageElement(role, metaText, bodyText) {
   const body = document.createElement("div");
   body.textContent = bodyText;
 
-  wrapper.appendChild(meta);
-  wrapper.appendChild(body);
-  chatLogEl.appendChild(wrapper);
+  wrapper.append(meta, body);
+  return wrapper;
+}
+
+function syncChatMessages() {
+  if (renderedMessageCount === 0 && chatLogEl.childElementCount === 0) {
+    chatLogEl.appendChild(createMessageElement("tutor", ACTION_LABELS.welcome, INITIAL_WELCOME));
+  }
+
+  if (state.messages.length <= renderedMessageCount) return;
+
+  const fragment = document.createDocumentFragment();
+  for (let i = renderedMessageCount; i < state.messages.length; i += 1) {
+    const msg = state.messages[i];
+    const meta =
+      msg.role === "learner"
+        ? `Learner · Turn ${msg.turn || ""}`
+        : ACTION_LABELS[msg.action] || "Tutor";
+    fragment.appendChild(createMessageElement(msg.role, meta, msg.text));
+  }
+
+  chatLogEl.appendChild(fragment);
+  renderedMessageCount = state.messages.length;
+  chatLogEl.scrollTop = chatLogEl.scrollHeight;
+}
+
+function renderSummary() {
+  if (!state.completed) {
+    summaryCardEl.classList.add("hidden");
+    return;
+  }
+
+  summaryCardEl.classList.remove("hidden");
+  summaryLabelEl.textContent = state.understandingLevel || "";
+  summaryLabelEl.className = `summary-label ${SUMMARY_LABEL_CLASSES[state.understandingLevel] || "label-getting-started"}`;
+  summaryExplanationEl.textContent = state.summaryExplanation || "";
+  summaryNextStepEl.textContent = state.nextStepRecommendation || "";
+
+  if (state.providerMode === "fallback") {
+    providerBadgeEl.textContent = "Fallback Mode";
+  } else if (state.providerMode === "ai") {
+    providerBadgeEl.textContent = "Powered by Gemini AI";
+  } else {
+    providerBadgeEl.textContent = "Rule-Enforced Flow";
+  }
 }
 
 function render() {
@@ -67,52 +116,14 @@ function render() {
   hintPillEl.textContent = `Hints: ${state.hintsUsed} / 2`;
   clarifyPillEl.textContent = `Clarification: ${state.clarificationUsed ? 1 : 0} / 1`;
 
-  chatLogEl.innerHTML = "";
-  appendMessageElement("tutor", ACTION_LABELS.welcome, INITIAL_WELCOME);
-
-  for (const msg of state.messages) {
-    if (msg.role === "learner") {
-      appendMessageElement("learner", `Learner · Turn ${msg.turn || ""}`, msg.text);
-    } else {
-      const label = ACTION_LABELS[msg.action] || "Tutor";
-      appendMessageElement("tutor", label, msg.text);
-    }
-  }
-
-  chatLogEl.scrollTop = chatLogEl.scrollHeight;
+  syncChatMessages();
+  renderSummary();
 
   const controlsDisabled = isBusy || state.completed || state.turn >= 3;
   inputEl.disabled = controlsDisabled;
   sendBtnEl.disabled = controlsDisabled;
   showSolutionBtnEl.disabled = controlsDisabled;
   sendBtnEl.textContent = isBusy ? "Evaluating..." : "Submit Turn";
-
-  if (state.completed) {
-    summaryCardEl.classList.remove("hidden");
-    summaryLabelEl.textContent = state.understandingLevel || "";
-    summaryLabelEl.className = "summary-label";
-
-    if (state.understandingLevel === "Demonstrated Understanding") {
-      summaryLabelEl.classList.add("label-demonstrated");
-    } else if (state.understandingLevel === "Developing") {
-      summaryLabelEl.classList.add("label-developing");
-    } else {
-      summaryLabelEl.classList.add("label-getting-started");
-    }
-
-    summaryExplanationEl.textContent = state.summaryExplanation || "";
-    summaryNextStepEl.textContent = state.nextStepRecommendation || "";
-
-    if (state.providerMode === "fallback") {
-      providerBadgeEl.textContent = "Fallback Mode";
-    } else if (state.providerMode === "ai") {
-      providerBadgeEl.textContent = "Powered by Gemini AI";
-    } else {
-      providerBadgeEl.textContent = "Rule-Enforced Flow";
-    }
-  } else {
-    summaryCardEl.classList.add("hidden");
-  }
 }
 
 async function submitTurn({ message = "", action = "message" }) {
@@ -137,7 +148,8 @@ async function submitTurn({ message = "", action = "message" }) {
       inputEl.value = "";
     }
   } catch (err) {
-    appendMessageElement("tutor", "System Notice", `Error: ${err.message}`);
+    chatLogEl.appendChild(createMessageElement("tutor", "System Notice", `Error: ${err.message}`));
+    chatLogEl.scrollTop = chatLogEl.scrollHeight;
   } finally {
     isBusy = false;
     render();
@@ -149,8 +161,10 @@ async function submitTurn({ message = "", action = "message" }) {
 
 function resetRun() {
   state = createFreshState();
+  renderedMessageCount = 0;
   isBusy = false;
   inputEl.value = "";
+  chatLogEl.replaceChildren();
   render();
   inputEl.focus();
 }

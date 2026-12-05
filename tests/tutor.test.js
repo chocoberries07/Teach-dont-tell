@@ -1,7 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInitialState, UNDERSTANDING_LEVELS } from "../lib/stateMachine.js";
+import {
+  createInitialState,
+  getTurnPolicy,
+  sanitizeState,
+  UNDERSTANDING_LEVELS
+} from "../lib/stateMachine.js";
 import { processLearnerTurn } from "../lib/tutorEngine.js";
+import tutorHandler from "../api/tutor.js";
 
 test("1. Correct answer on Turn 1 -> Demonstrated Understanding", async () => {
   const mockAI = async () => ({
@@ -264,4 +270,77 @@ test("8. Backend clamps illegal AI action (e.g., clarify on Turn 2 or hint_2 on 
   });
   assert.equal(t1.actionTaken, "hint_1");
   assert.equal(t1.state.hintsUsed, 1);
+});
+
+test("9. sanitizeState clamps tampered counters and strips invalid messages", () => {
+  const tampered = sanitizeState({
+    turn: 99,
+    hintsUsed: -4,
+    clarificationUsed: "truthy",
+    completed: false,
+    messages: [
+      { role: "learner", text: "valid" },
+      { role: "admin", text: "spoofed role" },
+      null
+    ]
+  });
+
+  assert.equal(tampered.turn, 3);
+  assert.equal(tampered.hintsUsed, 0);
+  assert.equal(tampered.clarificationUsed, true);
+  assert.equal(tampered.completed, true);
+  assert.equal(tampered.messages.length, 1);
+});
+
+test("10. getTurnPolicy enforces Turn 1 clarification -> Turn 2 Hint 1 only", () => {
+  const afterClarify = { ...createInitialState(), turn: 1, hintsUsed: 0, clarificationUsed: true };
+  const turn2Policy = getTurnPolicy(afterClarify, 2);
+  assert.equal(turn2Policy.nextHintAction, "hint_1");
+  assert.equal(turn2Policy.canClarify, false);
+  assert.equal(turn2Policy.allowedActions.includes("hint_2"), false);
+
+  const turn3Policy = getTurnPolicy({ ...afterClarify, turn: 2, hintsUsed: 1 }, 3);
+  assert.equal(turn3Policy.isFinalTurn, true);
+  assert.deepEqual(turn3Policy.allowedActions, ["summary", "reveal_solution"]);
+});
+
+test("11. API handler validates methods, actions, and oversized payloads", async () => {
+  const createMockRes = () => ({
+    statusCode: 200,
+    headers: {},
+    body: null,
+    setHeader(k, v) {
+      this.headers[k] = v;
+    },
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(payload) {
+      this.body = payload;
+    }
+  });
+
+  const getRes = createMockRes();
+  await tutorHandler({ method: "GET" }, getRes);
+  assert.equal(getRes.statusCode, 200);
+  assert.equal(getRes.body.ok, true);
+
+  const methodRes = createMockRes();
+  await tutorHandler({ method: "DELETE" }, methodRes);
+  assert.equal(methodRes.statusCode, 405);
+
+  const badActionRes = createMockRes();
+  await tutorHandler(
+    { method: "POST", body: { state: createInitialState(), action: "hack", message: "hi" } },
+    badActionRes
+  );
+  assert.equal(badActionRes.statusCode, 400);
+
+  const longMsgRes = createMockRes();
+  await tutorHandler(
+    { method: "POST", body: { state: createInitialState(), message: "a".repeat(2500) } },
+    longMsgRes
+  );
+  assert.equal(longMsgRes.statusCode, 400);
 });

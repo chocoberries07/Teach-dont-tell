@@ -1,6 +1,6 @@
 :root {
   --bg-gradient: linear-gradient(135deg, #ffe6f2 0%, #e6f3ff 52%, #fff7d6 100%);
-  --surface: rgba(255, 255, 255, 0.9);
+  --surface: rgba(255, 255, 255, 0.94);
   --surface-alt: #f7fbff;
   --border: #f3c6de;
   --border-blue: #bfdbfe;
@@ -24,7 +24,6 @@ body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
   background: var(--bg-gradient);
-  background-attachment: fixed;
   color: var(--text);
   line-height: 1.55;
 }
@@ -68,7 +67,6 @@ code {
   align-items: center;
   gap: 0.75rem;
   background: var(--surface);
-  backdrop-filter: blur(10px);
   border: 1.5px solid var(--border);
   border-radius: var(--radius);
   padding: 0.9rem 1.15rem;
@@ -144,7 +142,6 @@ code {
 
 .card {
   background: var(--surface);
-  backdrop-filter: blur(10px);
   border: 1.5px solid var(--border);
   border-radius: var(--radius);
   padding: 1.05rem 1.2rem;
@@ -248,7 +245,6 @@ code {
 
 .tutor-panel {
   background: var(--surface);
-  backdrop-filter: blur(10px);
   border: 1.5px solid var(--border);
   border-radius: var(--radius);
   padding: 1rem 1.1rem;
